@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Skiplink - an HNSW nearest-neighbour graph, built and measured</title>
+<meta name="description" content="A small HNSW graph index written from the paper's description, measured on three synthetic datasets: recall against exact search, distance calls, neighbour selection, the layer hierarchy and deletion by marking. Inspired by hnswlib. No network, runs in the browser.">
+<link rel="icon" type="image/svg+xml" href="icon.svg">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <div class="wrap head-row">
+    <div class="brand"><img src="icon.svg" alt="" width="34" height="34"><div><h1>Skiplink</h1><p class="tag">nearest-neighbour graphs, measured</p></div></div>
+    <nav>
+      <a href="#play" data-tab="play" class="tab on">Playground</a>
+      <a href="#results" data-tab="results" class="tab">Results</a>
+      <a href="#method" data-tab="method" class="tab">Method</a>
+    </nav>
+  </div>
+</header>
+<main class="wrap">
+
+  <section id="tab-play" class="panel">
+    <p class="lede">Finding the nearest points to a query by comparing it to every point costs one distance calculation per point. An <strong>HNSW</strong> index keeps a graph of near neighbours and walks it toward the query, so it compares the query to a small fraction of the points and usually still finds the true nearest ones. Pick a dataset and how the graph is built, then widen the search beam to see recall rise and cost grow. Every number is counted from the code the page runs.</p>
+    <div class="ask-bar">
+      <select id="d-select" aria-label="dataset"></select>
+      <select id="s-select" aria-label="neighbour selection"></select>
+      <select id="h-select" aria-label="hierarchy"></select>
+      <select id="e-select" aria-label="beam width"></select>
+    </div>
+    <div class="chips" id="status"></div>
+    <h3>Index and query</h3>
+    <pre class="md chart tall" id="trace"></pre>
+  </section>
+
+  <section id="tab-results" class="panel hidden">
+    <p class="lede">Every number below is computed in your browser by the same code the tests run in Node. Dev datasets (uniform, clusters) were used while building the index. The held-out dataset (manifold) was defined with them but never used to change a setting. Costs are counts of distance calculations per query, so they say nothing about speed on any machine. Building the tables takes a few seconds.</p>
+    <div id="results-grid"></div>
+  </section>
+
+  <section id="tab-method" class="panel hidden">
+    <dl class="method-dl">
+      <dt>No network, no native code</dt><dd>Points are synthetic and seeded. The index is plain JavaScript. The page has no dependencies and makes no network requests.</dd>
+      <dt>The index</dt><dd>Each point gets a random top layer (most get only layer 0). A point is inserted by walking down from the entry point, finding its nearest neighbours at each of its layers with a beam search, and linking both ways. A node keeps at most M links above layer 0 and 2M at layer 0, and prunes when it has more. A query walks down greedily to layer 0 and then runs a beam search there whose width is the knob (ef).</dd>
+      <dt>Neighbour selection</dt><dd>simple keeps the M closest candidates. heuristic walks the candidates nearest first and keeps one only if it is closer to the new point than to every neighbour already kept, which spreads the links out.</dd>
+      <dt>Counting</dt><dd>Every distance evaluation is counted, in building and in queries. Brute force costs one per point. Recall@10 is the share of the exact 10 nearest points that the search returns, averaged over 150 queries that are not in the index.</dd>
+      <dt>Deletion</dt><dd>A deleted point is only marked. It keeps its links, so the graph can still be walked through it, and it is filtered out of results. The tables compare this with rebuilding from the survivors.</dd>
+      <dt>What is mine and what is not</dt><dd>HNSW is the published idea that hnswlib implements. The code, the datasets, the experiments and the evaluation are written here. hnswlib adds optimised C++, SIMD distances, several metrics, multithreading, filtering, persistence and replacing deleted points. Skiplink has none of that, does not run hnswlib, and says nothing about its speed.</dd>
+      <dt>Limits</dt><dd>Three synthetic datasets of at most 4,000 points, squared Euclidean distance, one setting of M and the build beam, and no timings. The finding that the layers made almost no difference holds for these sizes and data only. It is not a claim about large indexes or real embeddings.</dd>
+    </dl>
+    <p class="fine">Inspired by hnswlib (nmslib/hnswlib, Apache-2.0). Skiplink uses none of its code, is not affiliated with it, and does not run hnswlib.</p>
+  </section>
+</main>
+<footer><div class="wrap">MIT licensed. Inspired by <a href="https://github.com/nmslib/hnswlib">hnswlib</a> (Apache-2.0). Synthetic data only.</div></footer>
+<script type="module" src="app.js"></script>
+</body>
+</html>
