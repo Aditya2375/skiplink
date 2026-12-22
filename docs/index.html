@@ -3,15 +3,18 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Skiplink - an HNSW nearest-neighbour graph, built and measured</title>
+<title>Skiplink — 1,500 comparisons become 126, measured</title>
 <meta name="description" content="A small HNSW graph index written from the paper's description, measured on three synthetic datasets: recall against exact search, distance calls, neighbour selection, the layer hierarchy and deletion by marking. Inspired by hnswlib. No network, runs in the browser.">
 <link rel="icon" type="image/svg+xml" href="icon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@300;400;500&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
 <header>
   <div class="wrap head-row">
-    <div class="brand"><img src="icon.svg" alt="" width="34" height="34"><div><h1>Skiplink</h1><p class="tag">nearest-neighbour graphs, measured</p></div></div>
+    <a class="brand" href="#play"><span class="mark">Skiplink</span><span class="tag">nearest-neighbour graphs, measured</span></a>
     <nav>
       <a href="#play" data-tab="play" class="tab on">Playground</a>
       <a href="#results" data-tab="results" class="tab">Results</a>
@@ -19,19 +22,51 @@
     </nav>
   </div>
 </header>
+
+<section class="hero wrap">
+  <p class="kicker">HNSW · 1,500 points · 16 dimensions · 150 held-out queries</p>
+  <h1>1,500 comparisons<br><em>become 126.</em></h1>
+  <p class="sub">Brute force compares a query against every point in the set. An HNSW index keeps a graph of near
+  neighbours and walks it toward the query instead, so it touches a small fraction of the points and still returns
+  the true nearest ones. Skiplink is that index, written from the paper's description and measured here: recall
+  against exact search, distance calls counted one by one, the effect of the layer hierarchy, and what deletion by
+  marking actually costs.</p>
+  <div class="proof">
+    <div class="proof__cell">
+      <span class="proof__label">distance calls per query</span>
+      <strong>126</strong>
+      <span class="proof__note">brute force: 1,500</span>
+    </div>
+    <div class="proof__cell">
+      <span class="proof__label">recall@10</span>
+      <strong>1.000</strong>
+      <span class="proof__note">exact answer, every query</span>
+    </div>
+    <div class="proof__cell">
+      <span class="proof__label">reachable from the entry point</span>
+      <strong>100%</strong>
+      <span class="proof__note">layer-0 links only</span>
+    </div>
+    <p class="proof__cap">The default view: 20 tight Gaussian clusters, heuristic neighbour selection, hierarchical
+    layers, beam width 40. Change any control below and these numbers move, because they are counted in the page,
+    not quoted.</p>
+  </div>
+</section>
+
 <main class="wrap">
 
   <section id="tab-play" class="panel">
-    <p class="lede">Finding the nearest points to a query by comparing it to every point costs one distance calculation per point. An <strong>HNSW</strong> index keeps a graph of near neighbours and walks it toward the query, so it compares the query to a small fraction of the points and usually still finds the true nearest ones. Pick a dataset and how the graph is built, then widen the search beam to see recall rise and cost grow. Every number is counted from the code the page runs.</p>
-    <div class="ask-bar">
-      <select id="d-select" aria-label="dataset"></select>
-      <select id="s-select" aria-label="neighbour selection"></select>
-      <select id="h-select" aria-label="hierarchy"></select>
-      <select id="e-select" aria-label="beam width"></select>
+    <div class="deck">
+      <label class="ctl"><span>dataset</span><select id="d-select" aria-label="dataset"></select></label>
+      <label class="ctl"><span>neighbour selection</span><select id="s-select" aria-label="neighbour selection"></select></label>
+      <label class="ctl"><span>hierarchy</span><select id="h-select" aria-label="hierarchy"></select></label>
+      <label class="ctl"><span>beam width</span><select id="e-select" aria-label="beam width"></select></label>
     </div>
     <div class="chips" id="status"></div>
-    <h3>Index and query</h3>
-    <pre class="md chart tall" id="trace"></pre>
+    <div class="slab">
+      <div class="slab__bar"><span>the graph, the walk, the counts</span><span>generated in this page</span></div>
+      <pre class="md chart tall" id="trace"></pre>
+    </div>
   </section>
 
   <section id="tab-results" class="panel hidden">
@@ -52,7 +87,12 @@
     <p class="fine">Inspired by hnswlib (nmslib/hnswlib, Apache-2.0). Skiplink uses none of its code, is not affiliated with it, and does not run hnswlib.</p>
   </section>
 </main>
-<footer><div class="wrap">MIT licensed. Inspired by <a href="https://github.com/nmslib/hnswlib">hnswlib</a> (Apache-2.0). Synthetic data only.</div></footer>
+
+<footer class="wrap foot">
+  <span>MIT · Aditya Kulkarni</span>
+  <a href="https://github.com/Aditya2375/skiplink">source and tests ↗</a>
+</footer>
+
 <script type="module" src="app.js"></script>
 </body>
 </html>
